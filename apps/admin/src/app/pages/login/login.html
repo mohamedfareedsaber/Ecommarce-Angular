@@ -1,0 +1,86 @@
+<div class="login-container">
+  <div class="login-box">
+
+    <!-- Dynamic Title -->
+    <div class="login-header">
+      <h2 class="title">
+        {{ showSellerRegister ? 'Seller Registration' : 'Welcome ' + (currentRole | titlecase) }}
+      </h2>
+      <p class="subtitle" *ngIf="!showSellerRegister">
+        Sign in to your account
+      </p>
+    </div>
+
+    <!-- Role Tabs -->
+    <div class="role-switcher" *ngIf="!showSellerRegister">
+      <button 
+        [class.active]="currentRole === 'admin'" 
+        (click)="switchRole('admin')"
+        class="role-btn">
+        Admin
+      </button>
+      <button 
+        [class.active]="currentRole === 'seller'" 
+        (click)="switchRole('seller')"
+        class="role-btn">
+        Seller
+      </button>
+    </div>
+
+    <!-- Seller Request Button -->
+    <button 
+      *ngIf="showSellerRequest" 
+      type="button" 
+      class="submit-btn"
+      (click)="requestSellerAccount()">
+      Request Seller Account
+    </button>
+
+    <!-- Login Form -->
+    <form *ngIf="!showSellerRegister" [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" placeholder="yourname@example.com">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" formControlName="password" placeholder="********">
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="loginForm.invalid">
+        Login
+      </button>
+    </form>
+
+    <!-- Seller Registration Form -->
+    <!-- Seller Registration Form -->
+<form *ngIf="showSellerRegister" [formGroup]="sellerRegisterForm" (ngSubmit)="registerSeller()" class="login-form">
+  <div class="form-group">
+    <label for="name">Name</label>
+    <input id="name" type="text" formControlName="name" placeholder="Your Name">
+  </div>
+
+  <div class="form-group">
+    <label for="email">Email</label>
+    <input id="email" type="email" formControlName="email" placeholder="yourname@example.com">
+  </div>
+
+  <div class="form-group">
+    <label for="password">Password</label>
+    <input id="password" type="password" formControlName="password" placeholder="********">
+  </div>
+
+  <button type="submit" class="submit-btn" [disabled]="sellerRegisterForm.invalid">
+    Register Seller
+  </button>
+
+  <!-- Button to return to seller login -->
+  <button type="button" class="secondary-btn" (click)="backToSellerLogin()">
+    I already have an account
+  </button>
+</form>
+
+
+  </div>
+</div>

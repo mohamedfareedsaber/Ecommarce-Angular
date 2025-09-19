@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "apps/admin" },
+    { "path": "apps/client" },
+    { "path": "libs/shared-workspace" }
+  ],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "target": "ES2022",
+    "module": "esnext",
+    "paths": {
+      "ui": ["libs/shared-workspace/projects/ui/src/public-api.ts"]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+<div class="layout">
+  <!-- ✅ Sidebar -->
+  <app-seller-sidebar></app-seller-sidebar>
+
+  <!-- ✅ Main Content -->
+  <main class="content">
+    <div class="product-container">
+      <h2 class="page-title">📦 Products List</h2>
+
+      <!-- ✅ Filters -->
+      <div class="filters">
+        <input
+          type="text"
+          placeholder="🔎 Search products..."
+          [(ngModel)]="searchValue"
+          (input)="getProducts()"
+        />
+
+     <select [(ngModel)]="category" (change)="getProducts()">
+  <option value="">All Categories</option>
+  <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+</select>
+
+      </div>
+
+      <!-- ✅ Action Buttons -->
+  <!-- ✅ Action Buttons -->
+<!-- ✅ زرار الطباعة الموحد -->
+<div class="actions">
+  <button class="btn print" (click)="printProducts()">
+    🖨 Print
+  </button>
+</div>
+
+<!-- ✅ جدول المنتجات -->
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Brand</th>
+      <th>Price</th>
+      <th>Discount</th>
+      <th>Category</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let product of products">
+      <td>{{ product.name }}</td>
+      <td>{{ product.brand }}</td>
+      <td>{{ product.price | currency }}</td>
+      <td>{{ product.discount }}%</td>
+      <td>{{ product.category }}</td>
+      <td>{{ product.isActive ? '✅ Active' : '❌ Inactive' }}</td>
+      <td>
+        <button class="btn eye" (click)="viewProduct(product)">
+          👁 View
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+
+      <!-- ✅ Pagination -->
+      <div class="pagination" *ngIf="totalPages > 1">
+        <button class="btn page" (click)="prevPage()" [disabled]="page === 1">
+          ⬅ Prev
+        </button>
+        <span class="page-info">Page {{ page }} of {{ totalPages }}</span>
+        <button
+          class="btn page"
+          (click)="nextPage()"
+          [disabled]="page === totalPages"
+        >
+          Next ➡
+        </button>
+      </div>
+
+      <!-- ✅ Empty State -->
+      <div *ngIf="!loading && products.length === 0" class="empty">
+        🚫 No products found
+      </div>
+
+      <!-- ✅ Loading State -->
+      <div *ngIf="loading" class="loading">
+        ⏳ Loading products...
+      </div>
+    </div>
+  </main>
+</div>

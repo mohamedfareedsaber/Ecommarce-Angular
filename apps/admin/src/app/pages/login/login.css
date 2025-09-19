@@ -1,0 +1,166 @@
+.login-container {
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+background: #D9E9CF;
+font-family: 'Inter', sans-serif;
+margin: 0;
+position: relative;
+overflow: hidden;
+}
+
+.character-image {
+position: absolute;
+left: 0;
+bottom: 0;
+height: 100%;
+max-height: 600px; /* Adjust height as needed */
+z-index: 1;
+}
+@media (max-width: 768px) {
+.character-image {
+display: none;
+}
+}
+
+.login-box {
+background: #96A78D;
+padding: 40px;
+border-radius: 40px;
+box-shadow: none;
+width: 90%;
+max-width: 420px;
+box-sizing: border-box;
+text-align: center;
+z-index: 2;
+}
+@media (min-width: 640px) {
+.login-box {
+width: 100%;
+}
+}
+
+.logo {
+width: 80px;
+height: 80px;
+background-color: #D9E9CF;
+border-radius: 50%;
+display: flex;
+justify-content: center;
+align-items: center;
+margin: 0 auto 20px;
+}
+.logo span {
+font-weight: 700;
+font-size: 1.2rem;
+color: #5A6555;
+}
+
+/* Header */
+.login-header {
+margin-bottom: 30px;
+}
+
+.title {
+font-size: 2rem;
+font-weight: 700;
+color: #fff;
+margin: 0;
+}
+
+.subtitle {
+font-size: 0.9rem;
+color: #D9E9CF;
+margin-top: 5px;
+}
+
+/* Role Switcher (Tabs) */
+.role-switcher {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-bottom: 25px;
+}
+
+.role-btn {
+padding: 12px;
+border: none;
+background-color: #D9E9CF;
+color: #5A6555;
+border-radius: 20px;
+cursor: pointer;
+transition: all 0.3s ease;
+font-size: 0.9rem;
+font-weight: 600;
+}
+
+.role-btn:hover {
+background-color: #C0D6C1;
+}
+
+.role-btn.active {
+background-color: #FFCE0F;
+border-color: #FFCE0F;
+color: #5A6555;
+}
+
+/* Form */
+.form-group {
+margin-bottom: 20px;
+}
+
+.form-group input {
+width: 100%;
+padding: 12px;
+border: none;
+background-color: #D9E9CF;
+border-radius: 20px;
+font-size: 1rem;
+transition: border-color 0.3s;
+color: #5A6555;
+}
+.form-group input::placeholder {
+color: #96A78D;
+}
+
+.form-group input:focus {
+outline: none;
+border: 2px solid #67C090;
+}
+
+/* Buttons */
+.submit-btn {
+width: 100%;
+padding: 15px;
+border: none;
+background-color: #67C090;
+color: #fff;
+font-size: 1rem;
+font-weight: 600;
+border-radius: 20px;
+cursor: pointer;
+transition: background-color 0.3s ease;
+}
+
+.submit-btn:hover {
+background-color: #5A6555;
+}
+
+.submit-btn:disabled {
+background-color: #D9E9CF;
+color: #96A78D;
+cursor: not-allowed;
+}
+
+.secondary-btn {
+display: block;
+width: 100%;
+text-align: center;
+margin-top: 15px;
+color: #D9E9CF;
+background-color: transparent;
+border: none;
+cursor: pointer;
+font-size: 0.9rem;
+}

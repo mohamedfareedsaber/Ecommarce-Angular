@@ -1,0 +1,96 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+<app-seller-sidebar></app-seller-sidebar>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="card add-product-card">
+      <h2 class="title">Add Product</h2>
+
+      <!-- Progress bar -->
+      <div class="progress-bar">
+        <div class="step" [class.active]="currentStep >= 1">Basic Info</div>
+        <div class="step" [class.active]="currentStep >= 2">Stock & Sizes</div>
+        <div class="step" [class.active]="currentStep >= 3">Images & Description</div>
+      </div>
+
+      <form [formGroup]="addProductForm" (ngSubmit)="submit()">
+        <!-- STEP 1 -->
+        <div *ngIf="currentStep === 1" class="step-content">
+          <label>Name *</label>
+          <input formControlName="name" type="text" placeholder="Product name">
+
+          <label>Brand *</label>
+          <input formControlName="brand" type="text" placeholder="Brand">
+
+          <label>Category *</label>
+          <select formControlName="category">
+            <option value="">-- Select Category --</option>
+            <option *ngFor="let cat of categories" [value]="cat._id">{{ cat.name }}</option>
+          </select>
+
+          <label>Price *</label>
+          <input formControlName="price" type="number" min="0">
+          <label>Discount (%)</label>
+          <input formControlName="discount" type="number" min="0" max="100">
+
+          <div class="buttons">
+            <button type="button" (click)="nextStep()">Next Step</button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div *ngIf="currentStep === 2" class="step-content">
+          <div formArrayName="stock" *ngFor="let s of stock.controls; let i=index">
+            <div [formGroupName]="i" class="stock-card">
+<label>Color *</label>
+    <input type="color" formControlName="color" (input)="updateColorName(i)">
+    <input type="text" formControlName="colorName" placeholder="Color Name">
+
+
+              <div formArrayName="sizes">
+                <div *ngFor="let size of sizes(i).controls; let j=index" [formGroupName]="j">
+                  <input formControlName="size" placeholder="Size">
+                  <input formControlName="quantity" type="number" min="0" placeholder="Quantity">
+                  <button type="button" (click)="removeSizeField(i,j)">Remove Size</button>
+                </div>
+                <button type="button" (click)="addSizeField(i)">Add Size</button>
+              </div>
+
+              <button type="button" (click)="removeStockField(i)">Remove Variant</button>
+            </div>
+          </div>
+          <button type="button" (click)="addStockField()">Add Color Variant</button>
+
+          <div class="buttons">
+            <button type="button" (click)="prevStep()">Previous Step</button>
+            <button type="button" (click)="nextStep()">Next Step</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div *ngIf="currentStep === 3" class="step-content">
+          <label>Description *</label>
+          <textarea formControlName="description" placeholder="Description"></textarea>
+
+          <label>Images *</label>
+          <div class="image-grid">
+            <div *ngFor="let img of imagePreviews; let i=index" class="img-card">
+              <img [src]="img" alt="preview">
+              <span (click)="removeImage(i)">✕</span>
+            </div>
+            <label *ngIf="imagePreviews.length < maxImages" class="img-upload">
+              + Add Image
+              <input type="file" multiple (change)="onImageSelected($event)">
+            </label>
+          </div>
+
+          <div class="buttons">
+            <button type="button" (click)="prevStep()">Previous Step</button>
+            <button type="submit">Add Product</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,10 @@
+<div class="sidebar">
+  <h2 class="title">Seller Dashboard</h2>
+  <ul>
+    <li *ngFor="let item of navItems" (click)="navigateTo(item.path)" 
+        [class.active]="router.url === item.path">
+      <span class="icon">{{ item.icon }}</span>
+      <span>{{ item.title }}</span>
+    </li>
+  </ul>
+</div>
