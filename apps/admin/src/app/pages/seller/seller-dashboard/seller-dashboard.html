@@ -4,82 +4,296 @@
 
   <!-- Main Content -->
   <div class="dashboard-main">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-overlay">
+      <div class="loading-spinner"></div>
+      <p>Loading dashboard data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-banner">
+      <span>⚠️ {{ errorMessage }}</span>
+      <button (click)="fetchDashboardData()" class="retry-btn">Retry</button>
+    </div>
+
+    <!-- Welcome Header -->
+    <div class="welcome-header">
+      <div class="welcome-text">
+        <h1>Welcome back, {{ userInfo.name || 'Seller' }}! 👋</h1>
+        <p>Here's what's happening with your store today.</p>
+      </div>
+      <div class="header-actions">
+        <button (click)="fetchDashboardData()" class="refresh-btn" title="Refresh Data">
+          🔄 Refresh
+        </button>
+        <div class="date-display">{{ currentDate | date:'fullDate' }}</div>
+      </div>
+    </div>
+
     <!-- Summary Cards -->
     <div class="summary-cards">
       <div class="card total-sale">
-        <h3>Total Sales</h3>
-        <p>${{ totalSale }}</p>
+        <div class="card-icon">💰</div>
+        <div class="card-content">
+          <h3>Total Sales</h3>
+          <p class="card-value">{{ formatCurrency(totalSale) }}</p>
+          <span class="card-label">Lifetime revenue</span>
+        </div>
       </div>
+
       <div class="card total-product">
-        <h3>Products</h3>
-        <p>{{ totalProduct }}</p>
+        <div class="card-icon">📦</div>
+        <div class="card-content">
+          <h3>Products</h3>
+          <p class="card-value">{{ formatNumber(totalProduct) }}</p>
+          <span class="card-label">Active listings</span>
+        </div>
       </div>
+
       <div class="card total-order">
-        <h3>Orders</h3>
-        <p>{{ totalOrder }}</p>
+        <div class="card-icon">🛒</div>
+        <div class="card-content">
+          <h3>Orders</h3>
+          <p class="card-value">{{ formatNumber(totalOrder) }}</p>
+          <span class="card-label">Total orders</span>
+        </div>
       </div>
+
       <div class="card pending-order">
-        <h3>Pending Orders</h3>
-        <p>{{ totalPendingOrder }}</p>
+        <div class="card-icon">⏳</div>
+        <div class="card-content">
+          <h3>Pending Orders</h3>
+          <p class="card-value">{{ formatNumber(totalPendingOrder) }}</p>
+          <span class="card-label">Awaiting processing</span>
+        </div>
+      </div>
+
+      <div class="card conversion-rate">
+        <div class="card-icon">📊</div>
+        <div class="card-content">
+          <h3>Conversion Rate</h3>
+          <p class="card-value">{{ conversionRate.toFixed(1) }}%</p>
+          <span class="card-label">Order success rate</span>
+        </div>
+      </div>
+
+      <div class="card avg-order">
+        <div class="card-icon">📈</div>
+        <div class="card-content">
+          <h3>Avg. Order Value</h3>
+          <p class="card-value">{{ formatCurrency(averageOrderValue) }}</p>
+          <span class="card-label">Per order average</span>
+        </div>
       </div>
     </div>
 
-    <!-- Chart -->
-    <div class="chart-container">
-      <canvas id="salesChart"></canvas>
+    <!-- Charts Section -->
+    <div class="charts-container">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Sales Performance</h3>
+          <span class="chart-subtitle">Monthly revenue trend</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Order Distribution</h3>
+          <span class="chart-subtitle">By status</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="ordersChart"></canvas>
+        </div>
+      </div>
     </div>
 
-    <!-- Recent Messages -->
-    <div class="messages-container">
-      <h3>Recent Messages</h3>
-      <ul>
-        <li *ngFor="let m of recentMessages">
-          <strong>{{ m.senderName }}</strong>: {{ m.message }}
-        </li>
-      </ul>
-    </div>
+    <!-- Recent Activity Section -->
+    <div class="activity-section">
+      <!-- Recent Messages -->
+      <div class="activity-card">
+        <div class="card-header">
+          <h3>💬 Recent Messages</h3>
+          <span class="badge">{{ recentMessages.length }}</span>
+        </div>
+        <div class="card-body">
+          <div *ngIf="recentMessages.length === 0" class="empty-state">
+            <p>No recent messages</p>
+          </div>
+          <div class="messages-list">
+            <div *ngFor="let m of recentMessages" class="message-item">
+              <div class="message-avatar">
+                {{ m.senderName?.charAt(0) || 'U' }}
+              </div>
+              <div class="message-content">
+                <div class="message-header">
+                  <strong>{{ m.senderName || 'Unknown' }}</strong>
+                  <span class="message-time">{{ m.createdAt | date:'short' }}</span>
+                </div>
+                <p class="message-text">{{ m.message }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-    <!-- Recent Orders -->
-    <div class="orders-container">
-      <h3>Recent Orders</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Order Id</th>
-            <th>Price</th>
-            <th>Payment Status</th>
-            <th>Delivery Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let o of recentOrders">
-            <td>{{ o._id }}</td>
-            <td>${{ o.price }}</td>
-            <td>{{ o.payment_status }}</td>
-            <td>{{ o.delivery_status }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <!-- Recent Orders -->
+      <div class="activity-card">
+        <div class="card-header">
+          <h3>📦 Recent Orders</h3>
+          <span class="badge">{{ recentOrders.length }}</span>
+        </div>
+        <div class="card-body">
+          <div *ngIf="recentOrders.length === 0" class="empty-state">
+            <p>No recent orders</p>
+          </div>
+          <div class="orders-table-container">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let o of recentOrders">
+                  <td class="order-id">{{ o._id | slice:0:8 }}...</td>
+                  <td>{{ o.customerName || 'N/A' }}</td>
+                  <td class="text-right">{{ formatCurrency(o.price) }}</td>
+                  <td>
+                    <span [class]="'payment-status payment-' + o.payment_status?.toLowerCase()">
+                      {{ o.payment_status }}
+                    </span>
+                  </td>
+                  <td>
+                    <span [class]="'order-status ' + getOrderStatusClass(o.delivery_status)">
+                      {{ o.delivery_status }}
+                    </span>
+                  </td>
+                  <td class="text-muted">{{ o.createdAt | date:'shortDate' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Profile Section -->
     <div class="profile-section">
-      <h3>Shop Info</h3>
-      <form [formGroup]="shopForm" (ngSubmit)="submitShopForm()">
-        <input formControlName="shopName" placeholder="Shop Name" />
-        <input formControlName="division" placeholder="Division" />
-        <input formControlName="district" placeholder="District" />
-        <input formControlName="subDistrict" placeholder="Sub District" />
-        <button type="submit">Update Shop Info</button>
-      </form>
+      <!-- Shop Info -->
+      <div class="profile-card">
+        <div class="card-header">
+          <h3>🏪 Shop Information</h3>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="shopForm" (ngSubmit)="submitShopForm()" class="profile-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Shop Name *</label>
+                <input formControlName="shopName" placeholder="Enter shop name" />
+                <span *ngIf="shopForm.get('shopName')?.touched && shopForm.get('shopName')?.invalid" class="error-text">
+                  Shop name is required
+                </span>
+              </div>
+              <div class="form-group">
+                <label>Phone *</label>
+                <input formControlName="phone" placeholder="Enter phone number" />
+                <span *ngIf="shopForm.get('phone')?.touched && shopForm.get('phone')?.invalid" class="error-text">
+                  Valid phone number is required
+                </span>
+              </div>
+            </div>
 
-      <h3>Change Password</h3>
-      <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordForm()">
-        <input formControlName="email" placeholder="Email" />
-        <input formControlName="oldPassword" type="password" placeholder="Old Password" />
-        <input formControlName="newPassword" type="password" placeholder="New Password" />
-        <button type="submit">Change Password</button>
-      </form>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Division *</label>
+                <input formControlName="division" placeholder="Enter division" />
+                <span *ngIf="shopForm.get('division')?.touched && shopForm.get('division')?.invalid" class="error-text">
+                  Division is required
+                </span>
+              </div>
+              <div class="form-group">
+                <label>District *</label>
+                <input formControlName="district" placeholder="Enter district" />
+                <span *ngIf="shopForm.get('district')?.touched && shopForm.get('district')?.invalid" class="error-text">
+                  District is required
+                </span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Sub District *</label>
+              <input formControlName="subDistrict" placeholder="Enter sub district" />
+              <span *ngIf="shopForm.get('subDistrict')?.touched && shopForm.get('subDistrict')?.invalid" class="error-text">
+                Sub district is required
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <textarea formControlName="description" placeholder="Shop description (optional)" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn" [disabled]="shopForm.invalid">
+              💾 Update Shop Info
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="profile-card">
+        <div class="card-header">
+          <h3>🔒 Change Password</h3>
+        </div>
+        <div class="card-body">
+          <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordForm()" class="profile-form">
+            <div class="form-group">
+              <label>Email *</label>
+              <input formControlName="email" type="email" placeholder="Your email address" />
+              <span *ngIf="passwordForm.get('email')?.touched && passwordForm.get('email')?.invalid" class="error-text">
+                Valid email is required
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label>Current Password *</label>
+              <input formControlName="oldPassword" type="password" placeholder="Enter current password" />
+              <span *ngIf="passwordForm.get('oldPassword')?.touched && passwordForm.get('oldPassword')?.invalid" class="error-text">
+                Current password is required (min 6 characters)
+              </span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>New Password *</label>
+                <input formControlName="newPassword" type="password" placeholder="Enter new password" />
+                <span *ngIf="passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.invalid" class="error-text">
+                  New password is required (min 8 characters)
+                </span>
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <input formControlName="confirmPassword" type="password" placeholder="Confirm new password" />
+                <span *ngIf="passwordForm.get('confirmPassword')?.touched && passwordForm.errors?.['mismatch']" class="error-text">
+                  Passwords do not match
+                </span>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn" [disabled]="passwordForm.invalid">
+              🔑 Change Password
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 </div>

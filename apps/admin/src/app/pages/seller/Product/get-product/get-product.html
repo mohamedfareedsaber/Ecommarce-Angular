@@ -1,0 +1,217 @@
+<div class="layout">
+  <!-- ✅ Sidebar -->
+  <app-seller-sidebar></app-seller-sidebar>
+
+  <!-- ✅ Main Content -->
+  <main class="content">
+    <div class="product-container">
+      <div class="page-header">
+        <h2 class="page-title">📦 Product Management</h2>
+        <p class="page-subtitle">Manage your product inventory efficiently</p>
+      </div>
+
+      <!-- ✅ Filters & Search -->
+      <div class="filters-container">
+        <div class="search-box">
+          <input
+            type="text"
+            placeholder="🔍 Search products by name, brand, or description..."
+            [(ngModel)]="searchValue"
+            (input)="onSearchChange()"
+            class="search-input"
+          />
+        </div>
+
+        <div class="filter-controls">
+          <select [(ngModel)]="selectedCategory" (change)="onCategoryChange()" class="filter-select">
+            <option value="">All Categories</option>
+            <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+          </select>
+
+          <select [(ngModel)]="sortBy" (change)="onSortChange(sortBy)" class="filter-select">
+            <option value="name">Sort by Name</option>
+            <option value="price">Sort by Price</option>
+            <option value="createdAt">Sort by Date</option>
+            <option value="rating">Sort by Rating</option>
+          </select>
+
+          <button 
+            (click)="sortOrder = sortOrder === 'asc' ? 'desc' : 'asc'; getProducts()" 
+            class="sort-order-btn"
+          >
+            {{ sortOrder === 'asc' ? '↑ Ascending' : '↓ Descending' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ✅ Statistics -->
+      <div class="stats-container">
+        <div class="stat-card">
+          <span class="stat-number">{{ totalProducts }}</span>
+          <span class="stat-label">Total Products</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ getActiveProductsCount() }}</span>
+          <span class="stat-label">Active Products</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number">{{ categories.length }}</span>
+          <span class="stat-label">Categories</span>
+        </div>
+      </div>
+
+      <!-- ✅ Action Buttons -->
+      <div class="action-buttons">
+        <button class="btn btn-primary" (click)="router.navigate(['/seller-dashboard/add-product'])">
+          ➕ Add New Product
+        </button>
+        <button class="btn btn-secondary" (click)="exportToExcel()">
+          📊 Export to Excel
+        </button>
+        <button class="btn btn-info" (click)="printProducts()">
+          🖨️ Print List
+        </button>
+      </div>
+
+      <!-- ✅ Error Message -->
+      <div *ngIf="errorMessage" class="error-message">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <!-- ✅ Products Grid/Table View Toggle -->
+      <div class="view-toggle">
+        <button 
+          [class.active]="viewMode === 'table'" 
+          (click)="viewMode = 'table'" 
+          class="view-btn"
+        >
+          📋 Table View
+        </button>
+        <button 
+          [class.active]="viewMode === 'grid'" 
+          (click)="viewMode = 'grid'" 
+          class="view-btn"
+        >
+          🖼️ Grid View
+        </button>
+      </div>
+
+      <!-- ✅ Grid View -->
+      <div *ngIf="viewMode === 'grid' && !loading && products.length > 0" class="products-grid">
+        <app-product-card 
+          *ngFor="let product of products" 
+          [product]="product" 
+          [viewMode]="'grid'"
+        ></app-product-card>
+      </div>
+
+      <!-- ✅ Table View -->
+      <div *ngIf="viewMode === 'table'" class="table-responsive">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th (click)="onSortChange('name')" class="sortable">
+                Product Name {{ sortBy === 'name' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+              </th>
+              <th (click)="onSortChange('brand')" class="sortable">
+                Brand {{ sortBy === 'brand' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+              </th>
+              <th (click)="onSortChange('price')" class="sortable">
+                Price {{ sortBy === 'price' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+              </th>
+              <th>Discount</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th (click)="onSortChange('rating')" class="sortable">
+                Rating {{ sortBy === 'rating' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+              </th>
+              <th (click)="onSortChange('isActive')" class="sortable">
+                Status {{ sortBy === 'isActive' ? (sortOrder === 'asc' ? '↑' : '↓') : '' }}
+              </th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let product of products" [class.inactive]="!product.isActive">
+              <td class="product-name">
+                <div class="product-info">
+                  <img 
+                    [src]="product.images?.[0] || 'assets/images/placeholder-product.png'" 
+                    [alt]="product.name"
+                    class="product-thumbnail"
+                    (error)="handleImageError($event)"
+                  />
+                  {{ product.name }}
+                </div>
+              </td>
+              <td>{{ product.brand }}</td>
+              <td class="price">{{ product.price | currency:'USD':'symbol':'1.2-2' }}</td>
+              <td>
+                <span class="discount-badge" *ngIf="product.discount > 0">
+                  -{{ product.discount }}%
+                </span>
+                <span *ngIf="product.discount === 0">-</span>
+              </td>
+              <td>{{ getCategoryName(product.category) }}</td>
+              <td>
+                <span [class.low-stock]="getTotalStock(product) < 10">
+                  {{ getTotalStock(product) }}
+                </span>
+              </td>
+              <td>
+                <div class="rating">
+                  ⭐ {{ product.rating || 'N/A' }}
+                </div>
+              </td>
+              <td>
+                <span [class.status-active]="product.isActive" [class.status-inactive]="!product.isActive" class="status-badge">
+                  {{ product.isActive ? '✅ Active' : '❌ Inactive' }}
+                </span>
+              </td>
+              <td class="action-buttons-cell">
+                <button class="btn btn-view" (click)="viewProduct(product)" title="View Details">
+                  👁️ View
+                </button>
+                <button class="btn btn-edit" (click)="editProduct(product)" title="Edit Product">
+                  ✏️ Edit
+                </button>
+                <button 
+                  [class.btn-deactivate]="product.isActive" 
+                  [class.btn-activate]="!product.isActive"
+                  (click)="toggleProductStatus(product)"
+                  [title]="product.isActive ? 'Deactivate' : 'Activate'"
+                >
+                  {{ product.isActive ? '⏸️ Deactivate' : '▶️ Activate' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ✅ Loading State -->
+      <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+      <!-- ✅ Empty State -->
+      <div *ngIf="!loading && products.length === 0" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>No products found</h3>
+        <p>Try adjusting your search filters or add new products to get started.</p>
+        <button class="btn btn-primary" (click)="router.navigate(['/seller-dashboard/add-product'])">
+          Add Your First Product
+        </button>
+      </div>
+
+      <!-- ✅ Pagination -->
+    <!-- ✅ Pagination -->
+<app-pagination
+  *ngIf="totalPages > 1 && !loading"
+  [currentPage]="currentPage"
+  [totalPages]="totalPages"
+  [totalItems]="totalItems"
+  [itemsPerPage]="itemsPerPage"
+  (pageChange)="onPageChange($event)"
+></app-pagination>
+    </div>
+  </main>
+</div>

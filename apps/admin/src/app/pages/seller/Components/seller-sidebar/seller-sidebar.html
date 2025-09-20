@@ -1,10 +1,62 @@
-<div class="sidebar">
-  <h2 class="title">Seller Dashboard</h2>
-  <ul>
-    <li *ngFor="let item of navItems" (click)="navigateTo(item.path)" 
-        [class.active]="router.url === item.path">
-      <span class="icon">{{ item.icon }}</span>
-      <span>{{ item.title }}</span>
-    </li>
-  </ul>
+<div class="sidebar" [class.collapsed]="isCollapsed" [class.mobile]="isMobile">
+  <!-- Sidebar Header -->
+  <div class="sidebar-header">
+    <div class="logo-container">
+      <div class="logo">🛍️</div>
+      <h2 class="title" *ngIf="!isCollapsed">Seller Center</h2>
+    </div>
+    <button class="toggle-btn" (click)="toggleSidebar()">
+      {{ isCollapsed ? '→' : '←' }}
+    </button>
+  </div>
+
+  <!-- Navigation Items -->
+  <nav class="sidebar-nav">
+    <ul>
+      <li *ngFor="let item of navItems" 
+          (click)="navigateTo(item.path)" 
+          [class.active]="isActive(item.path)"
+          [class.collapsed-item]="isCollapsed"
+          [title]="isCollapsed ? item.title : ''">
+        
+        <span class="nav-icon">{{ item.icon }}</span>
+        
+        <span class="nav-text" *ngIf="!isCollapsed">
+          {{ item.title }}
+        </span>
+
+        <!-- Badge -->
+        <span *ngIf="item.badge && !isCollapsed" 
+              class="nav-badge" 
+              [class]="'badge-' + (item.badgeColor || 'default')">
+          {{ item.badge }}
+        </span>
+
+        <!-- Tooltip for collapsed state -->
+        <div class="nav-tooltip" *ngIf="isCollapsed">
+          {{ item.title }}
+          <span *ngIf="item.badge" class="tooltip-badge">{{ item.badge }}</span>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer" *ngIf="!isCollapsed">
+    <div class="user-info">
+      <div class="user-avatar">👤</div>
+      <div class="user-details">
+        <span class="user-name">Seller Account</span>
+        <span class="user-role">Professional Plan</span>
+      </div>
+    </div>
+    
+    <button class="logout-btn" (click)="logout()">
+      <span>🚪</span>
+      <span>Logout</span>
+    </button>
+  </div>
+
+  <!-- Mobile overlay -->
+  <div class="mobile-overlay" *ngIf="isMobile && !isCollapsed" (click)="isCollapsed = true"></div>
 </div>

@@ -1,0 +1,21 @@
+<div [class]="containerClass">
+  <div class="loading-content">
+    <div *ngIf="type === 'spinner'" [class]="spinnerClass">
+      <div class="spinner-ring"></div>
+    </div>
+    
+    <div *ngIf="type === 'dots'" [class]="spinnerClass">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+    
+    <div *ngIf="type === 'skeleton'" [class]="spinnerClass">
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line"></div>
+    </div>
+    
+    <p *ngIf="message" class="loading-message">{{ message }}</p>
+  </div>
+</div>

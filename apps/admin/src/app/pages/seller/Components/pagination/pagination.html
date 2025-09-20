@@ -1,0 +1,96 @@
+<div class="pagination-container">
+  <!-- Items Info -->
+  <div *ngIf="showItemsInfo && totalItems > 0" class="items-info">
+    Showing {{ startItem }} to {{ endItem }} of {{ totalItems }} items
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-controls" *ngIf="totalPages > 1">
+    <!-- First Page -->
+    <button 
+      class="pagination-btn first-page"
+      (click)="firstPage()"
+      [disabled]="currentPage === 1"
+      title="First Page"
+    >
+      ⏮️
+    </button>
+
+    <!-- Previous Page -->
+    <button 
+      class="pagination-btn prev-page"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+      title="Previous Page"
+    >
+      ◀️
+    </button>
+
+    <!-- Page Numbers -->
+    <div *ngIf="showPageNumbers" class="page-numbers">
+      <!-- First page with ellipsis -->
+      <ng-container *ngIf="visiblePages[0] > 1">
+        <button 
+          class="pagination-btn page-number"
+          (click)="goToPage(1)"
+          [class.active]="currentPage === 1"
+        >
+          1
+        </button>
+        <span class="ellipsis" *ngIf="visiblePages[0] > 2">...</span>
+      </ng-container>
+
+      <!-- Visible pages -->
+      <button 
+        *ngFor="let page of visiblePages"
+        class="pagination-btn page-number"
+        (click)="goToPage(page)"
+        [class.active]="currentPage === page"
+      >
+        {{ page }}
+      </button>
+
+      <!-- Last page with ellipsis -->
+      <ng-container *ngIf="visiblePages[visiblePages.length - 1] < totalPages">
+        <span class="ellipsis" *ngIf="visiblePages[visiblePages.length - 1] < totalPages - 1">...</span>
+        <button 
+          class="pagination-btn page-number"
+          (click)="goToPage(totalPages)"
+          [class.active]="currentPage === totalPages"
+        >
+          {{ totalPages }}
+        </button>
+      </ng-container>
+    </div>
+
+    <!-- Next Page -->
+    <button 
+      class="pagination-btn next-page"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+      title="Next Page"
+    >
+      ▶️
+    </button>
+
+    <!-- Last Page -->
+    <button 
+      class="pagination-btn last-page"
+      (click)="lastPage()"
+      [disabled]="currentPage === totalPages"
+      title="Last Page"
+    >
+      ⏭️
+    </button>
+
+    <!-- Page Info -->
+    <div class="page-info" *ngIf="!showPageNumbers">
+      Page {{ currentPage }} of {{ totalPages }}
+    </div>
+  </div>
+
+  <!-- No Results -->
+  <div *ngIf="totalItems === 0" class="no-results">
+    No items found
+  </div>
+</div>

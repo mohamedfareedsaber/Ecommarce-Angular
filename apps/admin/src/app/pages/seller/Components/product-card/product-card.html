@@ -1,0 +1,56 @@
+<div [class]="'product-card ' + viewMode" [class.inactive]="!product.isActive">
+  <!-- Product Image -->
+  <div class="product-image-container">
+    <img 
+      [src]="product.images?.[0] || 'assets/images/placeholder-product.png'" 
+      [alt]="product.name"
+      (error)="handleImageError($event)"
+      class="product-image"
+    />
+    <div class="product-badges">
+      <span *ngIf="product.discount > 0" class="discount-badge">
+        -{{ product.discount }}%
+      </span>
+      <span [class]="'status-badge ' + (product.isActive ? 'active' : 'inactive')">
+        {{ product.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </div>
+    <div class="product-actions">
+      <button class="btn-action view-btn" (click)="viewProduct()" title="View Details">
+        👁️
+      </button>
+      <button class="btn-action edit-btn" (click)="editProduct()" title="Edit Product">
+        ✏️
+      </button>
+    </div>
+  </div>
+
+  <!-- Product Info -->
+  <div class="product-info">
+    <h3 class="product-name">{{ product.name }}</h3>
+    <p class="product-brand">{{ product.brand }}</p>
+    
+    <div class="price-section">
+      <span class="current-price">{{ product.price | currency:'USD':'symbol':'1.2-2' }}</span>
+      <span *ngIf="product.discount > 0" class="original-price">
+        {{ getDiscountPrice() | currency:'USD':'symbol':'1.2-2' }}
+      </span>
+    </div>
+
+    <div class="product-meta">
+      <span class="category">{{ getCategoryName(product.category) }}</span>
+      <span class="stock" [class.low-stock]="getTotalStock(product) < 10">
+        Stock: {{ getTotalStock(product) }}
+      </span>
+    </div>
+
+    <div class="rating-section" *ngIf="product.rating">
+      <div class="stars">⭐️⭐️⭐️⭐️⭐️</div>
+      <span class="rating-value">{{ product.rating }}/5</span>
+    </div>
+
+    <p class="product-description" *ngIf="viewMode === 'list' && product.description">
+      {{ product.description | truncate:100 }}
+    </p>
+  </div>
+</div>

@@ -1,0 +1,281 @@
+<div class="dashboard-container">
+  <!-- Sidebar -->
+  <app-seller-sidebar></app-seller-sidebar>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading product details...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-banner">
+      <span>⚠️ {{ errorMessage }}</span>
+      <button (click)="clearError()" class="close-btn">×</button>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="success-banner">
+      <span>✅ {{ successMessage }}</span>
+      <button (click)="clearSuccess()" class="close-btn">×</button>
+    </div>
+
+    <div class="welcome-header">
+      <div class="welcome-text">
+        <h1>Edit Product</h1>
+        <p>Update your product details</p>
+      </div>
+    </div>
+
+    <div class="card add-product-card" *ngIf="!loading && product">
+      <!-- Progress bar -->
+      <div class="progress-bar">
+        <div class="step" [class.active]="currentStep >= 1" (click)="goToStep(1)">
+          <span class="step-number">1</span>
+          <span class="step-label">Basic Info</span>
+        </div>
+        <div class="step" [class.active]="currentStep >= 2" (click)="goToStep(2)">
+          <span class="step-number">2</span>
+          <span class="step-label">Stock & Sizes</span>
+        </div>
+        <div class="step" [class.active]="currentStep >= 3" (click)="goToStep(3)">
+          <span class="step-number">3</span>
+          <span class="step-label">Media & Details</span>
+        </div>
+      </div>
+
+      <form [formGroup]="updateProductForm" (ngSubmit)="submit()">
+        <!-- STEP 1 -->
+        <div *ngIf="currentStep === 1" class="step-content">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input formControlName="name" type="text" placeholder="Enter product name" class="form-input"
+                     (input)="validateProductName()" maxlength="100">
+              <div *ngIf="updateProductForm.get('name')?.invalid && updateProductForm.get('name')?.touched" class="error-text">
+                <span *ngIf="updateProductForm.get('name')?.errors?.['required']">Product name is required</span>
+                <span *ngIf="updateProductForm.get('name')?.errors?.['minlength']">Minimum 3 characters required</span>
+                <span *ngIf="updateProductForm.get('name')?.errors?.['specialCharacters']">Only letters, numbers, spaces, and hyphens are allowed</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Brand *</label>
+              <input formControlName="brand" type="text" placeholder="Enter brand name" class="form-input"
+                     maxlength="50" (input)="validateBrand()">
+              <div *ngIf="updateProductForm.get('brand')?.invalid && updateProductForm.get('brand')?.touched" class="error-text">
+                <span *ngIf="updateProductForm.get('brand')?.errors?.['required']">Brand is required</span>
+                <span *ngIf="updateProductForm.get('brand')?.errors?.['minlength']">Minimum 2 characters required</span>
+                <span *ngIf="updateProductForm.get('brand')?.errors?.['specialCharacters']">Only letters, numbers, and spaces are allowed</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Category *</label>
+              <select formControlName="category" class="form-input">
+                <option value="">-- Select Category --</option>
+                <option *ngFor="let cat of categories" [value]="cat._id">{{ cat.name }}</option>
+              </select>
+              <div *ngIf="updateProductForm.get('category')?.invalid && updateProductForm.get('category')?.touched" class="error-text">
+                Please select a category
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>SKU (Optional)</label>
+              <input formControlName="sku" type="text" placeholder="Product SKU" class="form-input"
+                     maxlength="20" (input)="validateSKU()">
+              <div *ngIf="updateProductForm.get('sku')?.invalid && updateProductForm.get('sku')?.touched" class="error-text">
+                Only uppercase letters, numbers, and hyphens are allowed
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Price ($) *</label>
+              <input formControlName="price" type="number" min="0.01" step="0.01" placeholder="0.00" 
+                     class="form-input" (input)="validatePrice(updateProductForm.get('price')?.value)" (blur)="formatPrice()">
+              <div *ngIf="updateProductForm.get('price')?.invalid && updateProductForm.get('price')?.touched" class="error-text">
+                <span *ngIf="updateProductForm.get('price')?.errors?.['required']">Price is required</span>
+                <span *ngIf="updateProductForm.get('price')?.errors?.['minPrice']">Price must be at least $0.01</span>
+                <span *ngIf="updateProductForm.get('price')?.errors?.['maxPrice']">Price cannot exceed $10,000</span>
+                <span *ngIf="updateProductForm.get('price')?.errors?.['invalidPrice']">Please enter a valid price</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Discount (%)</label>
+              <input formControlName="discount" type="number" min="0" max="99" placeholder="0" 
+                     class="form-input" (input)="validateDiscount()">
+              <div *ngIf="updateProductForm.get('discount')?.invalid && updateProductForm.get('discount')?.touched" class="error-text">
+                <span *ngIf="updateProductForm.get('discount')?.errors?.['minDiscount']">Discount cannot be negative</span>
+                <span *ngIf="updateProductForm.get('discount')?.errors?.['maxDiscount']">Discount cannot exceed 99%</span>
+                <span *ngIf="updateProductForm.get('discount')?.errors?.['invalidDiscount']">Please enter a valid discount</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-buttons">
+            <button type="button" (click)="nextStep()" class="btn-primary" [disabled]="!isStep1Valid()">
+              Next Step →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div *ngIf="currentStep === 2" class="step-content">
+          <div class="variants-header">
+            <h3>Color Variants</h3>
+            <p>Add different color options and their sizes/quantities</p>
+            <div class="stock-summary">Total Stock: {{ getTotalStock() }} units</div>
+          </div>
+
+          <div formArrayName="stock" class="variants-container">
+            <div *ngFor="let s of stock.controls; let i=index" [formGroupName]="i" class="variant-card">
+              <div class="variant-header">
+                <h4>Variant {{ i + 1 }}</h4>
+                <button type="button" (click)="removeStockField(i)" class="btn-danger" *ngIf="stock.length > 1">
+                  Remove
+                </button>
+              </div>
+
+              <div class="variant-content">
+                <div class="color-selection">
+                  <label>Color *</label>
+                  <div class="color-input-group">
+                    <input type="color" formControlName="color" (input)="updateColorName(i)" class="color-picker">
+                    <input type="text" formControlName="colorName" placeholder="Color Name" class="color-name-input"
+                           maxlength="20" (input)="validateColorName(i)">
+                    <div class="color-preview" [style.background]="s.value.color"></div>
+                  </div>
+                  <div *ngIf="stock.at(i).get('colorName')?.invalid && stock.at(i).get('colorName')?.touched" class="error-text">
+                    <span *ngIf="stock.at(i).get('colorName')?.errors?.['required']">Color name is required</span>
+                    <span *ngIf="stock.at(i).get('colorName')?.errors?.['specialCharacters']">Only letters and spaces allowed</span>
+                  </div>
+                  <div *ngIf="stock.at(i).get('color')?.invalid && stock.at(i).get('color')?.touched" class="error-text">
+                    Please select a valid color
+                  </div>
+                </div>
+
+                <div class="sizes-section">
+                  <label>Sizes & Quantities *</label>
+                  <div formArrayName="sizes" class="sizes-container">
+                    <div *ngFor="let size of sizes(i).controls; let j=index" [formGroupName]="j" class="size-row">
+                      <input formControlName="size" placeholder="Size (e.g., S, M, L)" class="size-input"
+                             maxlength="10" (input)="validateSize(i, j)">
+                      <input formControlName="quantity" type="number" min="0" max="1000" placeholder="Qty" 
+                             class="quantity-input" (input)="validateQuantity(i, j)">
+                      <button type="button" (click)="removeSizeField(i,j)" class="btn-danger" *ngIf="sizes(i).length > 1">
+                        Remove
+                      </button>
+                    </div>
+                    <div *ngIf="sizes(i).invalid" class="error-text">
+                      Please provide valid size and quantity for all entries
+                    </div>
+                    <button type="button" (click)="addSizeField(i)" class="btn-secondary">
+                      + Add Size
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" (click)="addStockField()" class="btn-secondary add-variant-btn">
+            + Add Color Variant
+          </button>
+
+          <div class="step-buttons">
+            <button type="button" (click)="prevStep()" class="btn-outline">
+              ← Previous Step
+            </button>
+            <button type="button" (click)="nextStep()" class="btn-primary" [disabled]="!isStep2Valid()">
+              Next Step →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div *ngIf="currentStep === 3" class="step-content">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label>Description *</label>
+              <textarea formControlName="description" placeholder="Product description..." rows="4" 
+                        class="form-textarea" maxlength="1000" (input)="validateDescription()"></textarea>
+              <div class="char-counter" 
+                   [class.warning]="(updateProductForm.get('description')?.value?.length || 0) > 900"
+                   [class.error]="(updateProductForm.get('description')?.value?.length || 0) > 990">
+                {{ updateProductForm.get('description')?.value?.length || 0 }}/1000 characters
+              </div>
+              <div *ngIf="updateProductForm.get('description')?.invalid && updateProductForm.get('description')?.touched" class="error-text">
+                <span *ngIf="updateProductForm.get('description')?.errors?.['required']">Description is required</span>
+                <span *ngIf="updateProductForm.get('description')?.errors?.['minlength']">Minimum 10 characters required</span>
+                <span *ngIf="updateProductForm.get('description')?.errors?.['maxlength']">Maximum 1000 characters allowed</span>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Product Images *</label>
+              <p class="image-help">Upload between 1 and {{maxImages}} images. First image will be the main display.</p>
+              
+              <div class="image-grid">
+                <div *ngFor="let img of imagePreviews; let i=index" class="img-card">
+                  <img [src]="img" alt="preview" (error)="handleImageError($event)">
+                  <span class="remove-image" (click)="removeImage(i)">✕</span>
+                  <span class="image-number">{{ i + 1 }}</span>
+                </div>
+                
+                <label *ngIf="imagePreviews.length < maxImages" class="img-upload">
+                  <div class="upload-content">
+                    <span class="upload-icon">+</span>
+                    <span class="upload-text">Add Image</span>
+                    <span class="upload-count">{{ imagePreviews.length }}/{{ maxImages }}</span>
+                  </div>
+                  <input type="file" multiple (change)="onImageSelected($event)" accept="image/*" class="file-input">
+                </label>
+              </div>
+              
+              <div *ngIf="updateProductForm.get('images')?.invalid && updateProductForm.get('images')?.touched" class="error-text">
+                At least one image is required
+              </div>
+              <div *ngIf="imagePreviews.length === 0 && currentStep === 3" class="error-text">
+                Please upload at least one product image
+              </div>
+            </div>
+          </div>
+
+          <div class="step-buttons">
+            <button type="button" (click)="prevStep()" class="btn-outline">
+              ← Previous Step
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="updateProductForm.invalid || saving || imagePreviews.length === 0">
+              {{ saving ? 'Updating Product...' : 'Update Product' }}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Action buttons outside the form -->
+      <div class="global-actions" *ngIf="!loading">
+        <button type="button" (click)="cancel()" class="btn-outline">
+          Cancel
+        </button>
+        <button type="button" (click)="submit()" class="btn-primary" 
+                [disabled]="updateProductForm.invalid || saving || imagePreviews.length === 0">
+          {{ saving ? 'Updating...' : 'Update Product' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty state if no product found -->
+    <div *ngIf="!loading && !product" class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>Product Not Found</h3>
+      <p>The product you're trying to edit could not be found.</p>
+      <button (click)="router.navigate(['/seller-dashboard/products'])" class="btn-primary">
+        Back to Products
+      </button>
+    </div>
+  </main>
+</div>

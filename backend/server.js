@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 5000;
 app.use(
   cors({
     origin: [
-      "http://localhost:4200"
+      "http://localhost:4200","http://localhost:3001","http://localhost:3000"
     ],
     credentials: true,
     exposedHeaders: ["set-cookie"],
@@ -33,7 +33,7 @@ app.use(cookieParser());
 // Socket.IO setup
 const io = require("socket.io")(server, {
     cors: {
-      origin:["http://localhost:4200"],
+      origin:["http://localhost:4200","http://localhost:3001","http://localhost:3000"],
       methods: ["GET", "POST"],
       withCredentials: true,
       transports: ['websocket', 'polling']
